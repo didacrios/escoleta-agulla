@@ -2,10 +2,13 @@ name: Enviar menú diari per Telegram
 
 on:
   schedule:
-    # Executar el dia abans a les 7:00 PM (hora Europa/Madrid)
-    # Diumenge a Dijous a les 17:00 UTC = 19:00 CEST (estiu) / 18:00 CET (hivern)
-    # El menú s'envia per al dia següent (dilluns a divendres)
-    - cron: '0 17 * * 0-4'
+    # GitHub Actions afegeix retards imprevisibles (s'han observat 4-10 h)
+    # als crons "en punt" de repos públics. Es programa fora de punta
+    # (14:05 UTC = 15:05 CET hivern / 16:05 CEST estiu) perquè, amb els
+    # retards típics de fora de punta (30 min - 2 h), el menú arribi
+    # cap a les 17-18h hora Espanya.
+    # Diumenge a Dijous. El menú s'envia per al dia següent (dilluns a divendres)
+    - cron: '5 14 * * 0-4'
 
   # Permet executar-ho manualment des de GitHub
   workflow_dispatch:
