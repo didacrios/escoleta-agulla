@@ -1,0 +1,114 @@
+{
+  "month": "desembre",
+  "year": 2026,
+  "days": [
+    {
+      "date": "2026-12-01",
+      "weekday": "Dimarts",
+      "dia": 1,
+      "primer": "Llenties estofades amb verdures",
+      "segon": "Filet de lluç planxa amb enciam, pastanaga i olives",
+      "postre": "Fruita de temporada",
+      "raw": "Llenties estofades\namb verdures\nFilet de lluç planxa amb\nenciam, pastanaga i\nolives\nFruita de temporada"
+    },
+    {
+      "date": "2026-12-02",
+      "weekday": "Dimecres",
+      "dia": 2,
+      "primer": "Patata i bróquil",
+      "segon": "Hamburguesa mixta casolana planxa amb enciam, esparrecs i moresc",
+      "postre": "Fruita de temporada",
+      "raw": "Patata i bróquil\nHamburguesa mixta casolana\nplanxa amb enciam, esparrecs i\nmoresc\nFruita de temporada"
+    },
+    {
+      "date": "2026-12-03",
+      "weekday": "Dijous",
+      "dia": 3,
+      "primer": "Crema de llegums",
+      "segon": "Arròs amb salsa de tomàquet",
+      "postre": "Fruita de temporada",
+      "raw": "Crema de llegums\nArròs amb salsa de tomàquet\nFruita de temporada"
+    },
+    {
+      "date": "2026-12-04",
+      "weekday": "Divendres",
+      "dia": 4,
+      "primer": "Sopa de brou amb cigrons, pastanaga, col i patata",
+      "segon": "Cuixa de pollastre al forn amb juliana de verdures",
+      "postre": "logurt",
+      "raw": "Sopa de brou amb cigrons,\npastanaga, col i patata\nCuixa de pollastre al forn\namb juliana de verdures\nlogurt"
+    },
+    {
+      "date": "2026-12-09",
+      "weekday": "Dimecres",
+      "dia": 9,
+      "primer": "Patata i bajoca",
+      "segon": "Ous amb salsa de tomàquet formatge ratllat al forn",
+      "postre": "logurt",
+      "raw": "Patata i bajoca\nOus amb salsa de tomàquet\nformatge ratllat al forn\nlogurt"
+    },
+    {
+      "date": "2026-12-10",
+      "weekday": "Dijous",
+      "dia": 10,
+      "primer": "Cigrons estofats amb verduretes",
+      "segon": "Crema de carbassó amb patata",
+      "postre": "Fruita de temporada",
+      "raw": "Cigrons estofats amb\nverduretes\nCrema de carbassó amb\npatata\nFruita de temporada"
+    },
+    {
+      "date": "2026-12-11",
+      "weekday": "Divendres",
+      "dia": 11,
+      "primer": "Fideus estofats amb verdures",
+      "segon": "Seitons enfarinats amb amanida variada",
+      "postre": "Fruita de temporada",
+      "raw": "Fideus estofats amb\nverdures\nSeitons enfarinats\namb amanida variada\nFruita de temporada"
+    },
+    {
+      "date": "2026-12-15",
+      "weekday": "Dimarts",
+      "dia": 15,
+      "primer": "Espaguettis amb salsa napolitana",
+      "segon": "Truita francesa amb amanida variada",
+      "postre": "logurt",
+      "raw": "Espaguettis amb\nsalsa napolitana\nTruita francesa amb\namanida variada\nlogurt"
+    },
+    {
+      "date": "2026-12-16",
+      "weekday": "Dimecres",
+      "dia": 16,
+      "primer": "Llenties estofades amb quinoa",
+      "segon": "Arròs amb verdures",
+      "postre": "Fruita de temporada",
+      "raw": "Llenties estofades\namb quinoa\nArròs amb verdures\nFruita de temporada"
+    },
+    {
+      "date": "2026-12-17",
+      "weekday": "Dijous",
+      "dia": 17,
+      "primer": "Bajoca amb ceba i pastanaga",
+      "segon": "Guisat de sípia amb verdures i patata",
+      "postre": "Fruita de temporada",
+      "raw": "Bajoca amb ceba i pastanaga\nGuisat de sípia amb\nverdures i patata\nFruita de temporada"
+    },
+    {
+      "date": "2026-12-18",
+      "weekday": "Divendres",
+      "dia": 18,
+      "primer": "Fesols de ganxet estofats amb verdures",
+      "segon": "Escalopa de pao planxa amb amanida variada",
+      "postre": "Fruita de temporada",
+      "raw": "Fesols de ganxet estofats\namb verdures\nEscalopa de pao planxa amb\namanida variada\nFruita de temporada"
+    },
+    {
+      "date": "2026-12-21",
+      "weekday": "Dilluns",
+      "dia": 21,
+      "primer": "Sopa de Nadal",
+      "segon": "Pollastre rostit de Nadal",
+      "postre": "Postre",
+      "raw": "Sopa de Nadal\nPollastre rostit de Nadal\nPostre"
+    }
+  ]
+}

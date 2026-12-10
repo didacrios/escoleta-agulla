@@ -73,13 +73,16 @@ WEEKDAY_FROM_DATE_CA = ['Dilluns', 'Dimarts', 'Dimecres', 'Dijous', 'Divendres',
 NEW_FORMAT_DAY_RE = re.compile(r'^(\d{1,2})\.(.*)$')
 
 # Postres coneguts (per detectar l'últim plat com a postre al format nou).
-# Tolerant a la confusió OCR entre I/l/1 a "iogurt" i al truncat "logu"
-POSTRES_RE = re.compile(r'^(fruita|[iylo1]?ogurt|logu|yogurt|yoghurt)\b', re.IGNORECASE)
+# Tolerant a la confusió OCR entre I/l/1 a "iogurt", al truncat "logu" i al
+# postre genèric "Postre" (menús de Nadal sense postre concret)
+POSTRES_RE = re.compile(
+    r'^(fruita|[iylo1]?ogurt|logu|yogurt|yoghurt|postre)\b', re.IGNORECASE)
 
 # Paraula sola de postre a mitja línia (per separar-la del segon plat):
-# es retalla des del postre fins al final, descartant brossa posterior
+# es retalla des del postre fins al final, descartant brossa posterior.
+# Inclou el postre genèric "Postre" (menús de Nadal sense postre concret)
 POSTRES_INLINE_RE = re.compile(
-    r'\b(fruita de temporada|[iylo1]?ogurt|logu(rt)?)\b', re.IGNORECASE)
+    r'\b(fruita de temporada|[iylo1]?ogurt|logu(rt)?|postre)\b', re.IGNORECASE)
 
 
 def extract_days_new_format(pdf_path: str) -> dict[int, list[str]]:
@@ -572,22 +575,17 @@ def extract_days_ocr(pdf_path: str) -> dict[int, list[str]]:
             bottom = min(image.height, start + row_pitch - 8)
         return (top, bottom)
 
-    # Passada 2: retallar cada cel·la de la graella i fer-hi OCR per bloc
-    # (psm 6), molt més estable que assignar tokens de la passada global
-    days: dict[int, list[str]] = {}
-    for anchor in anchors:
-        col = col_of_x(anchor['cx'])
-        row = row_of_top(anchor['top'])
-        if col is None or row is None:
-            continue
-
+    def ocr_cell_lines(row: int, col: int) -> list[str]:
+        """
+        OCR d'una cel·la de la graella (psm 6) i reconstrucció de línies.
+        """
         col_left, col_right = col_bounds[col]
         cell_top, cell_bottom = row_bounds_of(row)
 
         cell_box = (max(0, col_left), max(0, cell_top),
                     min(image.width, col_right), min(image.height, cell_bottom))
         if cell_box[2] <= cell_box[0] or cell_box[3] <= cell_box[1]:
-            continue
+            return []
 
         cell_img = image.crop(cell_box)
         cell_data = pytesseract.image_to_data(
@@ -634,10 +632,13 @@ def extract_days_ocr(pdf_path: str) -> dict[int, list[str]]:
         # Correccions de paraules freqüents on l'OCR perd l'accent o confon
         # lletres (case-insensitive, conservant la inicial majúscula)
         ocr_word_fixes = {'tomaquet': 'tomàquet', 'sipia': 'sípia',
-                          'marmitaho': 'marmitako', 'mores': 'moresc'}
+                          'marmitaho': 'marmitako', 'mores': 'moresc',
+                          'eamanida': 'amanida'}
         fixed_lines = []
         for line in text_lines:
             line = re.sub(r'\bhalibut mana\b', 'halibut romana', line)
+            # Coma davant d'una "i" de conjunció: "ceba, i pastanaga" -> "ceba i pastanaga"
+            line = re.sub(r',\s+i\b', ' i', line)
             for wrong, right in ocr_word_fixes.items():
                 line = re.sub(r'\b' + wrong + r'\b',
                               lambda m, r=right: r.capitalize() if m.group(0)[0].isupper() else r,
@@ -648,12 +649,74 @@ def extract_days_ocr(pdf_path: str) -> dict[int, list[str]]:
         # Cel·la de festiu: cap contingut més enllà del marcador.
         # Tolerant a errors d'OCR sobre "FESTIU" (FESUY, FESIU...)
         if len(text_lines) == 1 and text_lines[0].upper().startswith('FES'):
+            return []
+
+        return text_lines
+
+    # Passada 2: OCR per cel·la de la graella. Cel·les amb capçalera "DIA N"
+    # trobada: dia conegut. Cel·les amb contingut però capçalera perduda o
+    # inexistent (ex: tapada per un banner): dia inferit dels veïns de fila
+    # (dies 2 i 4 a les columnes 1 i 3 => cel·la de la columna 2 és el dia 3).
+    days: dict[int, list[str]] = {}
+    for anchor in anchors:
+        col = col_of_x(anchor['cx'])
+        row = row_of_top(anchor['top'])
+        if col is None or row is None:
             continue
 
+        text_lines = ocr_cell_lines(row, col)
         if text_lines:
             days[anchor['day']] = text_lines
 
+    # Inferència de cel·les sense àncora
+    for row in range(len(row_starts)):
+        days_by_col = {col_of_x(a['cx']): a['day'] for a in anchors
+                       if row_of_top(a['top']) == row and col_of_x(a['cx']) is not None}
+        for col in range(len(col_centers)):
+            if col in days_by_col:
+                continue
+            text_lines = ocr_cell_lines(row, col)
+            if not text_lines:
+                continue
+
+            left_cols = [c for c in days_by_col if c < col]
+            right_cols = [c for c in days_by_col if c > col]
+            candidates = []
+            if left_cols:
+                near_left = max(left_cols)
+                candidates.append(days_by_col[near_left] + (col - near_left))
+            if right_cols:
+                near_right = min(right_cols)
+                candidates.append(days_by_col[near_right] - (near_right - col))
+
+            # Només s'accepta la inferència si els veïns concorden i el
+            # resultat és un dia vàlid (evita banners laterals capturats
+            # com a cel·les, que inferirien dia 0 o dies impossibles).
+            # Una cel·la inferida ha de semblar un menú (2+ línies):
+            # els banners gràfics es redueixen a fragments d'una línia
+            if (candidates and len(set(candidates)) == 1
+                    and 1 <= candidates[0] <= 31
+                    and _looks_like_menu_cell(text_lines)):
+                days[candidates[0]] = text_lines
+
     return days
+
+
+def _looks_like_menu_cell(text_lines: list[str]) -> bool:
+    """
+    Heurística per descartar fragments de banners o peus capturats com a
+    cel·les de menú: un menú real té plats amb nom de menjar (sopa, crema,
+    pollastre...) i més d'una línia significativa.
+    """
+    if len(text_lines) < 2:
+        return False
+    menu_words = re.compile(
+        r'\b(arr\w*s|sopa|crema|patata|llenties|cigrons|fesols|fideus?|macarrons|'
+        r'espaguet|pollastre|llu\S*|tonyina|bacall\S*|peix|salsitxa|hamburgu|'
+        r'truita|ous|guisat|escalop|seitons|croquetes|filet|fruita|logurt|iogurt|'
+        r'postre|amanida|verdur|salsa|meravella|quinoa|de temporada)\b', re.IGNORECASE)
+    matches = sum(1 for line in text_lines if menu_words.search(line))
+    return matches >= 2
 
 
 def _cleanup_plat(text: str) -> str:
